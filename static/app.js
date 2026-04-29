@@ -62,7 +62,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const el = document.createElement('span');
             el.className = 'char-count';
-            el.innerHTML = `<span class="${dotClass}"></span>${name}: ${remaining}`;
+            const dot = document.createElement('span');
+            dot.className = dotClass;
+            el.appendChild(dot);
+            el.appendChild(document.createTextNode(`${name}: ${remaining}`));
             charCounts.appendChild(el);
         });
     }
@@ -128,9 +131,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const results = await resp.json();
             renderResults(results);
         } catch (err) {
-            resultsDiv.innerHTML = `<div class="result-card failure">
-                <span class="error-msg">Error: ${err.message}</span>
-            </div>`;
+            resultsDiv.innerHTML = '';
+            const card = document.createElement('div');
+            card.className = 'result-card failure';
+            const span = document.createElement('span');
+            span.className = 'error-msg';
+            span.textContent = 'Error: ' + err.message;
+            card.appendChild(span);
+            resultsDiv.appendChild(card);
         } finally {
             submitBtn.classList.remove('loading');
             submitBtn.textContent = 'Post';
@@ -143,16 +151,30 @@ document.addEventListener('DOMContentLoaded', () => {
             const card = document.createElement('div');
             card.className = `result-card ${r.success ? 'success' : 'failure'}`;
 
-            let content = `<span class="platform-name">${r.platform}</span>`;
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'platform-name';
+            nameSpan.textContent = r.platform;
+            card.appendChild(nameSpan);
+
             if (r.success && r.post_url) {
-                content += `<a href="${r.post_url}" target="_blank">View post</a>`;
+                const link = document.createElement('a');
+                link.target = '_blank';
+                link.textContent = 'View post';
+                if (r.post_url.startsWith('https://')) {
+                    link.href = r.post_url;
+                }
+                card.appendChild(link);
             } else if (!r.success) {
-                content += `<span class="error-msg">${r.error}</span>`;
+                const errSpan = document.createElement('span');
+                errSpan.className = 'error-msg';
+                errSpan.textContent = r.error;
+                card.appendChild(errSpan);
             } else {
-                content += `<span>Posted!</span>`;
+                const postedSpan = document.createElement('span');
+                postedSpan.textContent = 'Posted!';
+                card.appendChild(postedSpan);
             }
 
-            card.innerHTML = content;
             resultsDiv.appendChild(card);
         });
     }
