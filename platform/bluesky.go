@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -89,6 +90,13 @@ func (c *BlueskyClient) Post(ctx context.Context, req PostRequest) PostResult {
 	json.NewDecoder(resp.Body).Decode(&result)
 
 	postURL := fmt.Sprintf("https://bsky.app/profile/%s", c.handle)
+	if result.URI != "" {
+		parts := strings.Split(result.URI, "/")
+		if len(parts) >= 5 {
+			rkey := parts[len(parts)-1]
+			postURL = fmt.Sprintf("https://bsky.app/profile/%s/post/%s", c.handle, rkey)
+		}
+	}
 	return PostResult{Platform: c.Name(), Success: true, PostURL: postURL}
 }
 
